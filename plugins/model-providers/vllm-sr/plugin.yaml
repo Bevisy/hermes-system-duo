@@ -1,0 +1,6 @@
+name: vllm-sr
+kind: model-provider
+version: 0.1.0
+description: "System Duo (vLLM Semantic Router) — dynamic open-model routing via vllm-sr/auto"
+license: Apache-2.0
+homepage: https://github.com/Bevisy/hermes-system-duo

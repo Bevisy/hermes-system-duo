@@ -1,0 +1,84 @@
+name: system-duo
+version: 0.1.0
+manifest_version: 2
+api_version: 1
+description: "System Duo for Hermes Agent: fast System One decision models triage, guard, shield, mask, and verify your agent loop."
+license: Apache-2.0
+homepage: https://github.com/Bevisy/hermes-system-duo
+tags:
+  - guardrails
+  - prompt-injection
+  - pii
+  - decision-model
+  - vllm-sr
+  - system-duo
+provides_tools:
+  - system_one
+  - system_one_screen
+provides_hooks:
+  - pre_tool_call
+  - transform_tool_result
+  - pre_llm_call
+  - post_llm_call
+  - pre_verify
+  - on_session_start
+  - on_session_end
+optional_env:
+  - name: VLLM_SR_API_KEY
+    description: "System Duo API key from https://app.vllm-sr.ai (shared by System One and System Two)"
+    password: true
+  - name: DECISION_API_KEY
+    description: "Optional dedicated System One Decision API key (overrides VLLM_SR_API_KEY for System One)"
+    password: true
+config_schema:
+  base_url:
+    type: str
+    default: "https://app.vllm-sr.ai"
+    label: "Decision API Base URL"
+    description: "Base URL for vLLM Semantic Router System One Decision API"
+  model:
+    type: str
+    default: "vllm-sr/d3-ultra"
+    label: "Decision Model"
+    description: "Default System One decision model for triage, shield scoring, and batch rubrics"
+  span_model:
+    type: str
+    default: "vllm-sr/vela3-turbo"
+    label: "Span & Vision Model"
+    description: "System One model for guard, privacy PII, done-check spans, and screenshots"
+  guard:
+    type: bool
+    default: true
+    label: "Guard (pre_tool_call)"
+    description: "Review risky tool calls before execution"
+  guard_on_error:
+    type: str
+    choices: [allow, ask, deny]
+    default: allow
+    label: "Guard Fallback on Error"
+    description: "Action when System One is unreachable during a guard check"
+  shield:
+    type: bool
+    default: true
+    label: "Shield (prompt injection)"
+    description: "Screen tool outputs and strip prompt injections"
+  privacy:
+    type: bool
+    default: true
+    label: "Privacy (PII masking)"
+    description: "Mask sensitive personal data as [LABEL] before System Two reads tool results"
+  triage:
+    type: bool
+    default: true
+    label: "Triage (pre_llm_call)"
+    description: "Classify incoming requests and inject concise hints"
+  done_check:
+    type: bool
+    default: true
+    label: "Done-check (pre_verify)"
+    description: "Verify completion and check claims before ending a turn"
+  trace:
+    type: bool
+    default: true
+    label: "Local Trace"
+    description: "Write redacted System One decision traces to plugin data directory"

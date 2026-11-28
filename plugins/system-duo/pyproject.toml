@@ -1,0 +1,6 @@
+[project]
+name = "hermes-system-duo"
+version = "0.1.0"
+description = "System Duo plugin for Hermes Agent"
+requires-python = ">=3.11"
+dependencies = []
