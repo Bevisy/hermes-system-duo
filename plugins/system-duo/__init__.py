@@ -94,14 +94,34 @@ def register(ctx) -> None:
     # System Two (vllm-sr) session stickiness middleware
     ctx.register_middleware("llm_request", make_llm_request_middleware(config))
 
+    # Session event emitter + RPC for Hermes Desktop panel (best-effort, fail-open)
+    def emit_decision(session_id: str | None, payload: dict[str, Any]) -> None:
+        if not session_id or not hasattr(ctx, "emit_to_session"):
+            return
+        try:
+            ctx.emit_to_session(str(session_id), "decision", payload)
+        except Exception:
+            pass
+
+    if hasattr(ctx, "register_rpc"):
+        def _rpc_recent(params: dict[str, Any] | None = None, *, session_id: str | None = None, **kw: Any) -> dict[str, Any]:
+            limit = int((params or {}).get("limit", 30))
+            entries = trace.tail(max(1, min(limit, 200)))
+            return {"entries": entries}
+
+        try:
+            ctx.register_rpc("trace.recent", _rpc_recent)
+        except Exception:
+            pass
+
     # Model-facing tools
     if config.tool:
         ctx.register_tool(
             name="system_one",
             toolset="system_duo",
             schema=SYSTEM_ONE_SCHEMA,
-            handler=make_system_one_handler(client, config, trace),
-            description="Batch typed decision-model evaluation over records and text items",
+            handler=make_system_one_handler(client, config, trace, emit=emit_decision),
+            description="Batch typed decision-model evaluation over records, text, and images",
         )
         ctx.register_tool(
             name=SCREEN_TOOL,
@@ -114,7 +134,7 @@ def register(ctx) -> None:
     def _status_text() -> str:
         has_key = "configured" if client.has_key() else "missing (run `hermes duo auth` or set VLLM_SR_API_KEY)"
         return (
-            "System Duo (v0.2.0)\n"
+            "System Duo (v0.3.0)\n"
             f"  endpoint: {config.base_url}\n"
             f"  api_key:  {has_key}\n"
             f"  models:   base={config.model}, span={config.span_model}\n"

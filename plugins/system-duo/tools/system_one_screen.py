@@ -12,7 +12,8 @@ from ..client import DecisionClient, DecisionError, compact_answer, unavailable,
 from ..config import DuoConfig
 from ..trace import TraceLogger, clip
 from .image_utils import annotate_png, image_size
-from .system_one import _check_read, _check_write, _normalize_question, _resolve_cwd
+from .rubric import parse_rubric
+from .system_one import _check_read, _check_write, _resolve_cwd
 
 SCREEN_TOOL = "system_one_screen"
 FOUND_AT = 0.4
@@ -109,10 +110,10 @@ def make_system_one_screen_handler(client: DecisionClient, config: DuoConfig, tr
             questions: dict[str, Any] = {}
             for tid, what in find_targets.items():
                 questions[f"find:{tid}"] = {"type": "box", "instructions": what}
-            if isinstance(raw_checks, dict):
-                for cid, spec in raw_checks.items():
-                    wire, _ = _normalize_question(str(cid), spec)
-                    wire.pop("_signal", None)
+            if isinstance(raw_checks, dict) and raw_checks:
+                norm_checks, _ = parse_rubric(raw_checks)
+                for cid, meta in norm_checks.items():
+                    wire = {k: v for k, v in meta.items() if not k.startswith("_") and k != "signal"}
                     questions[f"check:{cid}"] = wire
             if expect:
                 questions["expect"] = {"type": "noul", "instructions": f"Does this screenshot show: {expect}?"}

@@ -1,5 +1,5 @@
 name: system-duo
-version: 0.2.0
+version: 0.3.0
 manifest_version: 2
 api_version: 1
 description: "System Duo for Hermes Agent: fast System One decision models triage, guard, shield, mask, verify, and batch-evaluate your agent loop."

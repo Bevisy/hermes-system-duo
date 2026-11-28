@@ -39,6 +39,14 @@ SYSTEM_ONE_SCHEMA = {
                 "items": {"type": "string"},
                 "description": "Inline string items for short lists without a file.",
             },
+            "images": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Image paths (PNG, JPEG, WebP); each image is one item (supports box/choice/noul/score questions).",
+            },
+            "annotate": {
+                "description": "For images with box questions: true for <name>.annotated.png beside each image, or a folder/.png path.",
+            },
             "text_field": {
                 "type": "string",
                 "description": "For .jsonl/.json/.csv: field name (or comma-separated names) holding each item's text. Default: all fields.",
