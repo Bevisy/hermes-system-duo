@@ -79,3 +79,47 @@ SYSTEM_ONE_SCHEMA = {
         "required": ["questions"],
     },
 }
+
+SYSTEM_ONE_SCREEN_SCHEMA = {
+    "name": "system_one_screen",
+    "description": (
+        "Look at one screenshot with System One, a fast vision decision model, while operating a UI "
+        "(browser or desktop app): locate targets (pixel bounding box + click center), check what the screen shows, "
+        "verify an expected state, and compare before/after screenshots to judge whether the last action succeeded. "
+        "Coordinates are pixels from the top-left corner."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "image": {"type": "string", "description": "Path to the current screenshot (PNG, JPEG, or WebP)."},
+            "find": {
+                "type": "object",
+                "description": 'Targets to locate as {"id": "what it is"}, e.g. {"save": "the Save button"}.',
+            },
+            "check": {
+                "type": "object",
+                "description": "Typed noul/choice/score questions about the screenshot.",
+            },
+            "expect": {
+                "type": "string",
+                "description": "What the screen should show now in plain words (answered yes/no).",
+            },
+            "before": {
+                "type": "string",
+                "description": "Path to the screenshot from before the last action.",
+            },
+            "action": {
+                "type": "string",
+                "description": "Description of the action performed between `before` and `image`.",
+            },
+            "annotate": {
+                "description": "Write a PNG copy with red boxes and blue click points (true, folder path, or .png path).",
+            },
+            "model": {
+                "type": "string",
+                "description": "Override vision decision model (default: vllm-sr/vela3-turbo).",
+            },
+        },
+        "required": ["image"],
+    },
+}
