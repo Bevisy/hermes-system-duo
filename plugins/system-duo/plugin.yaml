@@ -2,7 +2,7 @@ name: system-duo
 version: 0.1.0
 manifest_version: 2
 api_version: 1
-description: "System Duo for Hermes Agent: fast System One decision models triage, guard, shield, mask, and verify your agent loop."
+description: "System Duo for Hermes Agent: fast System One decision models guard, shield, mask, and batch-evaluate your agent loop."
 license: Apache-2.0
 homepage: https://github.com/Bevisy/hermes-system-duo
 tags:
@@ -14,15 +14,13 @@ tags:
   - system-duo
 provides_tools:
   - system_one
-  - system_one_screen
 provides_hooks:
-  - pre_tool_call
-  - transform_tool_result
-  - pre_llm_call
-  - post_llm_call
-  - pre_verify
   - on_session_start
   - on_session_end
+  - pre_llm_call
+  - post_tool_call
+  - pre_tool_call
+  - transform_tool_result
 optional_env:
   - name: VLLM_SR_API_KEY
     description: "System Duo API key from https://app.vllm-sr.ai (shared by System One and System Two)"
@@ -40,12 +38,12 @@ config_schema:
     type: str
     default: "vllm-sr/d3-ultra"
     label: "Decision Model"
-    description: "Default System One decision model for triage, shield scoring, and batch rubrics"
+    description: "Default System One decision model for shield scoring and batch rubrics"
   span_model:
     type: str
     default: "vllm-sr/vela3-turbo"
     label: "Span & Vision Model"
-    description: "System One model for guard, privacy PII, done-check spans, and screenshots"
+    description: "System One model for guard, privacy PII, and span questions"
   guard:
     type: bool
     default: true
