@@ -25,6 +25,8 @@ provides_hooks:
   - post_tool_call
   - pre_tool_call
   - transform_tool_result
+provides_middleware:
+  - llm_request
 optional_env:
   - name: VLLM_SR_API_KEY
     description: "System Duo API key from https://app.vllm-sr.ai (shared by System One and System Two)"
