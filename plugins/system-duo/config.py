@@ -106,7 +106,7 @@ def load_duo_config(ctx: Any) -> DuoConfig:
     span_model = str(get("span_model", defaults.span_model) or defaults.span_model)
     return DuoConfig(
         base_url=str(get("base_url", defaults.base_url) or defaults.base_url).rstrip("/"),
-        model=str(get("model", defaults.model) or defaults.model),
+        model=str(get("decision_model", defaults.model) or defaults.model),
         span_model=span_model,
         guard_model=str(get("guard_model", span_model) or span_model),
         done_model=str(get("done_model", span_model) or span_model),

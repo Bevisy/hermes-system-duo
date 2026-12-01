@@ -133,8 +133,10 @@ class TestDoneCheck(unittest.TestCase):
         client = _mock_client(handler)
         self.addCleanup(client.close)
         store = ConversationStateStore()
-        store.on_user_turn("s1", "Optimize cache and run tests")
-        store.record_tool_result("s1", "write_file", "cache.py", "wrote cache.py", ok=True)
+        # Simulate pre_llm_call having both session_id and conversation_id, while pre_verify only receives session_id
+        conv_key = store.key_from_kwargs({"session_id": "s1", "conversation_id": "conv-1"})
+        store.on_user_turn(conv_key, "Optimize cache and run tests")
+        store.record_tool_result(conv_key, "write_file", "cache.py", "wrote cache.py", ok=True)
 
         on_pre_verify, _ = make_done_check_hooks(client, DuoConfig(), store, TraceLogger(None))
         verdict = on_pre_verify(session_id="s1", final_response=final_ans, changed_paths=["cache.py"], attempt=0)

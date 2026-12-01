@@ -22,14 +22,28 @@ class ConversationStateStore:
     def __init__(self, max_conversations: int = 256):
         self._lock = threading.Lock()
         self._states: dict[str, ConversationState] = {}
+        self._aliases: dict[str, str] = {}
         self._max = max_conversations
 
-    @staticmethod
-    def key_from_kwargs(kwargs: dict[str, Any]) -> str:
-        for field_name in ("conversation_id", "session_id", "task_id"):
-            val = kwargs.get(field_name)
-            if isinstance(val, str) and val.strip():
-                return val.strip()
+    def key_from_kwargs(self, kwargs: dict[str, Any]) -> str:
+        conv_id = kwargs.get("conversation_id")
+        sess_id = kwargs.get("session_id")
+        task_id = kwargs.get("task_id")
+        conv = conv_id.strip() if isinstance(conv_id, str) and conv_id.strip() else ""
+        sess = sess_id.strip() if isinstance(sess_id, str) and sess_id.strip() else ""
+        task = task_id.strip() if isinstance(task_id, str) and task_id.strip() else ""
+
+        with self._lock:
+            if conv:
+                if sess:
+                    self._aliases[sess] = conv
+                if task:
+                    self._aliases[task] = conv
+                return conv
+            if sess:
+                return self._aliases.get(sess, sess)
+            if task:
+                return self._aliases.get(task, task)
         return "default"
 
     def get(self, key: str) -> ConversationState:

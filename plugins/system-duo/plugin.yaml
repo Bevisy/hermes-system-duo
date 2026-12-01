@@ -25,8 +25,6 @@ provides_hooks:
   - post_tool_call
   - pre_tool_call
   - transform_tool_result
-provides_middleware:
-  - llm_request
 optional_env:
   - name: VLLM_SR_API_KEY
     description: "System Duo API key from https://app.vllm-sr.ai (shared by System One and System Two)"
@@ -40,7 +38,7 @@ config_schema:
     default: "https://app.vllm-sr.ai"
     label: "Decision API Base URL"
     description: "Base URL for vLLM Semantic Router System One Decision API"
-  model:
+  decision_model:
     type: str
     default: "vllm-sr/d3-ultra"
     label: "Decision Model"
